@@ -1,14 +1,14 @@
 ## Getting Started
 
-Create a project using this example:
+Requires Node 22. The contract is `contracts/CrowdFunding.sol`.
 
 ```bash
-npx thirdweb create --contract --template hardhat-javascript-starter
+npm install
+npm run compile   # compile with Hardhat
+npm test          # run the Solidity tests in contracts/CrowdFunding.t.sol
 ```
 
-You can start editing the page by modifying `contracts/Contract.sol`.
-
-To add functionality to your contracts, you can use the `@thirdweb-dev/contracts` package which provides base contracts and extensions to inherit. The package is already installed with this project. Head to our [Contracts Extensions Docs](https://portal.thirdweb.com/contractkit) to learn more.
+To deploy with Hardhat, set `SEPOLIA_RPC_URL` and `SEPOLIA_PRIVATE_KEY` as environment variables or with `npx hardhat keystore set`. Never commit a private key.
 
 ## Building the project
 

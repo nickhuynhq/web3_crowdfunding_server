@@ -1,15 +1,8 @@
-/** @type import('hardhat/config').HardhatUserConfig */
-module.exports = {
+import { configVariable, defineConfig } from "hardhat/config";
+
+export default defineConfig({
   solidity: {
-    version: '0.8.9',
-    defaultNetwork: 'sepolia',
-    networks: {
-      hardhat: {},
-      sepolia: {
-        url: 'https://rpc.ankr.com/eth_sepolia',
-        accounts: [`0x${process.env.PRIVATE_KEY}`]
-      }
-    },
+    version: "0.8.28",
     settings: {
       optimizer: {
         enabled: true,
@@ -17,4 +10,12 @@ module.exports = {
       },
     },
   },
-};
+  networks: {
+    sepolia: {
+      type: "http",
+      chainType: "l1",
+      url: configVariable("SEPOLIA_RPC_URL"),
+      accounts: [configVariable("SEPOLIA_PRIVATE_KEY")],
+    },
+  },
+});
