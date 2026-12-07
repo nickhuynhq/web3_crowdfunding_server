@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: UNLICENSED
-pragma solidity ^0.8.9;
+pragma solidity ^0.8.28;
 
 contract CrowdFunding {
     // Struct is like an objct in JS
@@ -36,13 +36,16 @@ contract CrowdFunding {
             uint256
         )
     {
-        Campaign storage campaign = campaigns[numberOfCampaigns];
-
-        // Test to see if everything is okay
+        // Campaigns can only be created for the caller's own wallet, so no one
+        // can publish a campaign in someone else's name.
+        require(_owner == msg.sender, "The owner must be the caller.");
+        require(_target > 0, "The target should be greater than zero.");
         require(
-            campaign.deadline < block.timestamp,
+            _deadline > block.timestamp,
             "The deadline should be a date in the future."
         );
+
+        Campaign storage campaign = campaigns[numberOfCampaigns];
 
         campaign.owner = _owner;
         campaign.title = _title;
@@ -62,21 +65,27 @@ contract CrowdFunding {
     // Use ID of campaign you want to donate money to
     // Payable means you can send crypto currency throughout the function
     function donateToCampaign(uint256 _id) public payable {
-        // get amount from frontend
-        uint256 amount = msg.value;
+        // An unknown id has owner address(0), and sending to it burns the ETH
+        require(_id < numberOfCampaigns, "Campaign does not exist.");
 
         Campaign storage campaign = campaigns[_id];
 
+        require(block.timestamp <= campaign.deadline, "Campaign has ended.");
+        require(msg.value > 0, "Donation should be greater than zero.");
+
+        // get amount from frontend
+        uint256 amount = msg.value;
+
+        // Record the donation before sending, so a re-entrant call sees the
+        // updated state
         campaign.donators.push(msg.sender);
         campaign.donations.push(amount);
+        campaign.amountCollected = campaign.amountCollected + amount;
 
-        // Let us know if transaction has been sent
-        // payable accepts two different params sent & receive
+        // Revert the whole donation if the transfer fails, instead of keeping
+        // the ETH locked in this contract
         (bool sent, ) = payable(campaign.owner).call{value: amount}("");
-
-        if (sent) {
-            campaign.amountCollected = campaign.amountCollected + amount;
-        }
+        require(sent, "Transfer to campaign owner failed.");
     }
 
     // Get array of addresses of donators and array of donations
@@ -109,7 +118,7 @@ contract CrowdFunding {
     // Delete Campaign
     // function deleteCampaign(uint256 _id) public view {
 
-        
-    
+
+
     // }
 }
